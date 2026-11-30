@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FM Coach Calculator (FM 2011–2017)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#cbcdcc; --results-bg:#eceeed; --panel:#f2f3f3; --ink:#222625; --muted:#5f6564; --line:#c9cccb;
+  --turf:#5b6160; --star:#d9951a; --star-off:#d2d5d4; --hot:#3a3f3e; --hot-ink:#f1f2f2;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#2b2e2d; --results-bg:#3e4342; --panel:#3a3e3d; --ink:#eceeed; --muted:#aeb3b2; --line:#555a59;
+    --turf:#b4bab8; --star:#f2b632; --star-off:#555a59; --hot:#e3e6e5; --hot-ink:#2e3130;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#2b2e2d; --results-bg:#3e4342; --panel:#3a3e3d; --ink:#eceeed; --muted:#aeb3b2; --line:#555a59;
+  --turf:#b4bab8; --star:#f2b632; --star-off:#555a59; --hot:#e3e6e5; --hot-ink:#2e3130;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.35 Barlow,system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:14px 10px 20px}
+h1{font:700 24px/1 "Barlow Condensed",sans-serif;margin:0;transform:translateY(-30%)}
+.sub{display:none}
+.grid{display:grid;gap:0 10px;grid-template-columns:283px 283px;align-items:stretch}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.results{border:0;background:var(--results-bg);--turf:#5b6160;--line:#c9cccb;--star-off:#d2d5d4;--ink:#222625;--muted:#5f6564;--hot:#3a3f3e;--hot-ink:#f1f2f2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .results{--turf:#b4bab8;--line:#555a59;--star-off:#555a59;--ink:#eceeed;--muted:#aeb3b2;--hot:#e3e6e5;--hot-ink:#2e3130}}
+:root[data-theme="dark"] .results{--turf:#b4bab8;--line:#555a59;--star-off:#555a59;--ink:#eceeed;--muted:#aeb3b2;--hot:#e3e6e5;--hot-ink:#2e3130}
+h2{font:600 17px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.group+.group{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.field{display:grid;grid-template-columns:96px 1fr 38px;gap:8px;align-items:center;margin-bottom:5px}
+.field label{font-weight:500;font-size:12px;grid-column:1;grid-row:1}
+.field input[type=range]{grid-column:2;grid-row:1;width:100%;accent-color:var(--turf);margin:0;height:14px}
+.field input[type=number]{grid-column:3;grid-row:1;width:38px;font:600 14px "Barlow Condensed",sans-serif;text-align:center;padding:1px;border:1px solid var(--line);border-radius:6px;background:#4a4f4e;color:#fff}
+.field input[type=number][data-t="g"]{color:#5ee08a}
+.field input[type=number][data-t="y"]{color:#ffee00}
+.field input[type=number][data-t="f"]{color:#b3b8b6}
+:focus-visible{outline:2px solid var(--turf);outline-offset:2px}
+.note{font-size:11px;color:var(--muted);margin:8px 0 0}
+button{font:500 12px Barlow,sans-serif;padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;margin-top:8px}
+.best{background:var(--hot);color:var(--hot-ink);border-radius:6px;padding:6px 10px;margin-bottom:6px;font-size:12px;box-sizing:border-box;height:66px}
+.best b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 15px/1.2 "Barlow Condensed",sans-serif}
+.row{display:grid;grid-template-columns:104px 1fr 50px;gap:2px 8px;align-items:center;padding:4px 10px;border-top:1px solid var(--line)}
+.more{position:relative;display:inline-block;margin-top:3px;font-size:12px;cursor:help;text-decoration:underline dotted}
+.tip{display:none;position:absolute;left:0;top:100%;z-index:5;margin-top:4px;padding:6px 10px;background:var(--hot-ink);color:var(--hot);border:1px solid var(--hot);border-radius:6px;white-space:nowrap;text-decoration:none;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.more:hover .tip,.more:focus .tip{display:block}
+.field label.hl{justify-self:start;background:#5ee08a;color:#0f2a18;border-radius:3px;padding:0 3px;margin-left:-3px;white-space:nowrap}
+.results .stars i{color:#f2ba00}
+.sv{margin-left:6px;font:600 15px "Barlow Condensed",sans-serif;vertical-align:2px}
+.left{display:grid;gap:10px;align-content:start}
+.left .best{margin-bottom:0}
+.panel.results{position:relative;border:0;box-shadow:none;outline:0;padding:0;overflow:hidden}
+.row:first-child{border-top:0}
+#rows{position:absolute;inset:0;display:flex;flex-direction:column}
+#rows .row{flex:1 1 0;min-height:0;align-content:center}
+@media(max-width:640px){#rows{position:static}}
+.logo{display:flex;justify-content:flex-end;align-items:flex-end}
+.ver{font:600 16px/1 "Barlow Condensed",sans-serif;color:var(--muted);transform:translateY(-9px)}
+.logo img{width:64px;height:64px;object-fit:contain}
+#reset{display:block;margin-left:auto;width:38px;padding:3px 0;transform:translateY(calc(20% + 1px))}
+.note a{color:var(--ink)}
+.foot{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.foot .note{margin:82px 0 0}
+.row .tag{display:block;line-height:1;width:fit-content;text-align:center;margin-top:2px;padding:.55px 2.1px 1.55px;border-radius:4px;font-size:11.55px;background:#3a3f3e;color:#fff!important}
+.left .panel{padding-bottom:12px}
+
+.row.top{background:linear-gradient(90deg,color-mix(in srgb,var(--turf) 14%,transparent),transparent);margin:0;padding:4px 10px;border-radius:0}
+.name{font:600 15px/1.1 "Barlow Condensed",sans-serif}
+.stars{position:relative;display:inline-block;font-size:14px;line-height:1;letter-spacing:1px;color:var(--star-off);white-space:nowrap}
+.stars i{position:absolute;left:0;top:0;overflow:hidden;color:var(--star);font-style:normal;white-space:nowrap}
+.bar{height:4px;border-radius:2px;background:var(--star-off);margin-top:3px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--turf);transition:width .2s}
+.num{text-align:right;font:600 15px "Barlow Condensed",sans-serif}
+.num small{display:block;font:400 10px Barlow,sans-serif;color:var(--muted)}
+.tag{font-size:11px;line-height:1.1;font-weight:600;color:var(--turf)}
+
+@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="grid">
+  <div class="head"><h1>FM Coach Calculator</h1>
+  <p class="sub" aria-hidden="true">&nbsp;</p></div>
+  <div class="logo"><span class="ver">FM 2011 - FM 2018</span></div>
+  
+  
+    <div class="left"><section class="panel" aria-label="Coach attributes">
+      <div class="group"><h2>Coaching</h2><div id="coaching"></div></div>
+      <div class="group"><h2>Mental</h2><div id="mental"></div><div class="foot"><p class="note">Version: FM 2011 - FM 2018<br>by BonzoLLM<br><a href="https://github.com/bonzollm" target="_blank" rel="noopener noreferrer">github.com/bonzollm</a></p><button id="reset" type="button">Reset</button></div></div>
+      
+      
+    </section>
+    </div>
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <div id="rows"></div>
+    </section>
+  </div>
+</div>
+<script>
+const COACHING=[["att","Attacking"],["def","Defending"],["fit","Fitness"],["gk","Goalkeepers"],["men","Mental"],["tac","Tactical"],["tec","Technical"]];
+const MENTAL=[["det","Determination"],["dis","Level of discipline"],["mot","Motivating"]];
+const v={};[...COACHING,...MENTAL].forEach(([k])=>v[k]=10);
+// step = rating points per half star (matches the lookup tables); div = divisor for the %
+const CATS=[
+ {n:"Strength",step:30,div:300,f:a=>a.fit*9+a.m*2},
+ {n:"Aerobic",step:30,div:300,f:a=>a.fit*9+a.m*2},
+ {n:"GK – Shot Stopping",step:10,div:100,f:a=>a.gk*2+a.m},
+ {n:"GK – Handling",step:10,div:100,f:a=>a.gk*2+a.m},
+ {n:"Tactics",step:10,div:100,f:a=>a.tac*2+a.m},
+ {n:"Ball Control",step:30,div:300,f:a=>a.tec*6+a.men*3+a.m*2},
+ {n:"Defending",step:40,div:400,f:a=>a.def*8+(a.tac+a.m)*3},
+ {n:"Attacking",step:30,div:300,f:a=>a.att*6+a.tac*3+a.m*2},
+ {n:"Shooting",step:30,div:300,f:a=>a.tec*6+a.att*3+a.m*2}
+];
+const $=id=>document.getElementById(id);
+function build(el,list){
+  el.innerHTML=list.map(([k,l])=>`<div class="field"><label for="n-${k}">${l}</label>
+  <input type="number" id="n-${k}" min="1" max="20" value="10" inputmode="numeric" data-t="w">
+  <input type="range" id="r-${k}" min="1" max="20" value="10" aria-label="${l}"></div>`).join("");
+  list.forEach(([k])=>{
+    const n=$("n-"+k),r=$("r-"+k);
+    const set=x=>{x=Math.max(1,Math.min(20,Math.round(+x)||1));v[k]=x;n.dataset.t=x>=16?"g":x>=11?"y":x>=6?"w":"f";r.value=x;if(document.activeElement!==n)n.value=x;calc()};
+    r.oninput=()=>{n.value=r.value;set(r.value)};
+    n.oninput=()=>{if(n.value!=="")set(n.value)};
+    n.onblur=()=>{n.value=v[k]};
+  });
+}
+function calc(){
+  const a={...v,m:v.det+v.dis+v.mot};
+  const res=CATS.map(c=>{
+    const total=c.f(a);
+    const idx=Math.min(9,Math.floor(total/c.step));
+    return {n:c.n,total,stars:0.5+idx*0.5,pct:Math.floor(total*100/c.div)};
+  });
+  const max=Math.max(...res.map(r=>r.pct));
+    $("rows").innerHTML=res.map((r,i)=>`<div class="row${r.pct===max?" top":""}" data-i="${i}" tabindex="0">
+    <div class="name">${r.n}${r.pct===max?`<div class="tag">Best role</div>`:""}</div>
+    <div class="mid"><span class="stars" role="img" aria-label="${r.stars} out of 5 stars">★★★★★<i style="width:${r.stars*20}%">★★★★★</i></span><b class="sv">${r.stars}</b>
+      <div class="bar"><span style="width:${Math.min(100,r.pct)}%"></span></div></div>
+    <div class="num">${r.pct}%<small>${r.total} pts</small></div>
+    </div>`).join("");
+}
+const M=["det","dis","mot"];
+const USES=[["fit"],["fit"],["gk"],["gk"],["tac"],["tec","men"],["def","tac"],["att","tac"],["tec","att"]].map(a=>[...a,...M]);
+const hl=on=>e=>{const row=e.target.closest(".row");if(!row)return;
+  document.querySelectorAll("label.hl").forEach(l=>l.classList.remove("hl"));
+  if(on)USES[+row.dataset.i].forEach(k=>$("n-"+k).labels[0].classList.add("hl"))};
+["mouseover","focusin"].forEach(t=>$("rows").addEventListener(t,hl(true)));
+["mouseout","focusout"].forEach(t=>$("rows").addEventListener(t,hl(false)));
+build($("coaching"),COACHING);build($("mental"),MENTAL);
+$("reset").onclick=()=>{[...COACHING,...MENTAL].forEach(([k])=>{v[k]=10;$("n-"+k).value=10;$("n-"+k).dataset.t="w";$("r-"+k).value=10});calc()};
+calc();
+</script>
+</body>
+</html>
