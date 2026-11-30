@@ -72,7 +72,7 @@ button{font:500 12px Barlow,sans-serif;padding:3px 8px;border:1px solid var(--li
 #reset{position:absolute;top:9px;right:10px;margin:0;width:38px;padding:3px 0;transform:translateY(-20%)}
 .note a{color:var(--ink)}
 .foot{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.foot .note{margin:82px 0 0}
+.foot .note{display:none}
 .row .tag{display:block;line-height:1;width:fit-content;text-align:center;margin-top:2px;padding:.55px 2.1px 1.55px;border-radius:4px;font-size:11.55px;background:#3a3f3e;color:#fff!important}
 .left .panel{position:relative;padding-bottom:12px}
 
@@ -87,7 +87,8 @@ button{font:500 12px Barlow,sans-serif;padding:3px 8px;border:1px solid var(--li
 .tag{font-size:11px;line-height:1.1;font-weight:600;color:var(--turf)}
 
 @media(prefers-reduced-motion:reduce){.bar span{transition:none}}
-.note2{display:none}
+.under{display:flex;justify-content:space-between;grid-column:1/3;grid-row:3;margin-top:10px;font-size:11px;color:var(--muted)}
+.under a{color:var(--ink)}
 @media(max-width:640px){
   .wrap{padding:14px 12px 0}
   .grid{grid-template-columns:1fr auto;gap:0 12px}
@@ -97,7 +98,7 @@ button{font:500 12px Barlow,sans-serif;padding:3px 8px;border:1px solid var(--li
   .results{grid-column:1/3;grid-row:3;margin-top:5.4px}
   .foot{display:block}
   .foot .note{display:none}
-  .note2{display:block;grid-column:1/3;grid-row:4;margin:10px 0 12px}
+  .under{flex-direction:column;gap:2px;grid-row:4;margin:10px 0 12px}
   .foot .note{margin:8px 0 0}
   #rows{position:static;display:block}
   #rows .row{flex:none;min-height:0;padding:10px 14px;grid-template-columns:130px 1fr 60px;gap:4px 14px}
@@ -118,7 +119,7 @@ button{font:500 12px Barlow,sans-serif;padding:3px 8px;border:1px solid var(--li
   
     <div class="left"><section class="panel" aria-label="Coach attributes">
       <div class="group"><h2>Coaching</h2><div id="coaching"></div></div>
-      <div class="group"><h2>Mental</h2><div id="mental"></div><div class="foot"><p class="note">Version: FM 2011 - FM 2018<br>by BonzoLLM<br><a href="https://github.com/bonzollm" target="_blank" rel="noopener noreferrer">github.com/bonzollm</a></p><button id="reset" type="button">Reset</button></div></div>
+      <div class="group"><h2>Mental</h2><div id="mental"></div><div class="foot"><p class="note">Version: FM 2011 - FM 2018<br><a href="https://bonzollm.github.io" target="_blank" rel="noopener noreferrer">bonzollm.github.io</a></p><button id="reset" type="button">Reset</button></div></div>
       
       
     </section>
@@ -126,7 +127,7 @@ button{font:500 12px Barlow,sans-serif;padding:3px 8px;border:1px solid var(--li
     <section class="panel results" aria-live="polite" aria-label="Results">
       <div id="rows"></div>
     </section>
-  <p class="note note2">Version: FM 2011 - FM 2018<a href="https://github.com/bonzollm" target="_blank" rel="noopener noreferrer">bonzollm.github.io</a></p>
+  <div class="under"><a href="https://bonzollm.github.io" target="_blank" rel="noopener noreferrer">bonzollm.github.io</a><span>Version: FM 2011 - FM 2018</span></div>
   </div>
 </div>
 <script>
